@@ -50,6 +50,17 @@
 
 正式调研时仍使用自然语言提出业务课题。Codex 负责调用内部 CLI、生成调研文件并说明证据缺口，业务同事不直接操作 `nuoyan` 命令。
 
+## 下载超时与内网分发
+
+1. 从 [v2.3.2 下载器页面](../packaging/windows/DOWNLOAD_NUOYAN.cmd) 选择 Download raw file，或从 IT 获取同版本的 `DOWNLOAD_NUOYAN.cmd`。保存到有写入权限的本地文件夹。若公司禁止运行脚本，请直接向 IT 获取完整 ZIP。
+2. 双击下载器，等待出现 `SHA-256 verified`。下载器使用系统 curl 和 Windows PowerShell。连接等待上限为 30 秒，连续 90 秒低于 1 KiB/s 时重试，每次启动最多尝试 6 次，传输没有固定的总时长上限。
+3. 中断后保留同目录的 `.zip.part`，再次双击同一下载器。请勿同时启动多份。浏览器的临时文件不能直接用于续传。
+4. 出现 `Verification failed` 时暂停安装，将提示的文件移到其他文件夹，重新下载。已有同名 ZIP 时只做校验，不覆盖。通过校验后完整解压并双击 `INSTALL_NUOYAN.cmd`。
+
+IT 可将与 GitHub Release 完全一致的 ZIP 复制到企业文件共享，连同匹配的下载器一起分发。将两者放在同一文件夹，双击下载器即可离线校验。v2.3.2 完整 ZIP 共 714,941,728 字节，SHA-256 为 `a13cd366cd4d736afdba247ad3d25b8ff15b979ee68bbb0156f6267095a27a74`。重新压缩会改变校验值。
+
+如已有内网 HTTPS 文件服务器，可将环境变量 `NUOYAN_MIRROR` 设为 ZIP 所在目录的 HTTPS 地址，末尾不加斜杠，不含凭据或查询参数。服务器需支持 Range 请求并保留原文件名。前两次尝试内网，随后回退到 GitHub。未设置时直接使用 GitHub。仅允许内网访问的电脑请使用文件共享离线分发。
+
 ## IT 构建与高级部署
 
 先在批准的 Windows 构建机生成标准离线资产包：

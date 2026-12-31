@@ -8,6 +8,8 @@ Skill name policy: the Codex loading ID is fixed as `nuoyan-skill-v2`. Keep it l
 
 ### Windows 10/11
 
+**下载超时怎么办？** 将 [v2.3.2 断点续传下载器](packaging/windows/DOWNLOAD_NUOYAN.cmd) 保存到可写文件夹，双击运行。中断后保留同目录的 `.part` 文件，再次双击即可续传。看到 `SHA-256 verified` 后，完整解压 ZIP 并双击 `INSTALL_NUOYAN.cmd`。无法访问 GitHub 时可由 IT 分发已校验的完整 ZIP，详见[内网分发说明](docs/windows-standard-environment.md#下载超时与内网分发)。
+
 Open the [latest GitHub Release](https://github.com/sunnysun1987/NuoYan_Skill/releases/latest), download `nuoyan-windows-offline-installer-2.3.2.zip`, fully extract it, and double-click `INSTALL_NUOYAN.cmd`. The package installs the Skill, its private Python 3.13 environment, PDF dependencies, Playwright Chromium and the Argos English-to-Chinese model. Git, Python, Node and Java do not need to be preinstalled.
 
 After installation, enable Life Science Research, Browser and Chrome in the Codex plugin manager, restart Codex, and keep the command-window output if the strict environment check does not reach `standard_ready=true`. Detailed instructions are in [Windows 标准调研环境安装与使用](docs/windows-standard-environment.md).

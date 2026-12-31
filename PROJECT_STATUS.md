@@ -52,3 +52,9 @@
 ## 下一步
 
 从 GitHub Release 下载完整离线安装包，在干净 Windows 10/11 目标机完成安装验收。
+
+## Windows 下载超时处理（本地待发布）
+
+- 已增加 `packaging/windows/DOWNLOAD_NUOYAN.cmd`，支持 HTTPS 内网优先、GitHub 回退、断点续传、最多六次尝试和 SHA-256 校验。发布工作流按构建结果生成下载器并纳入校验清单。
+- macOS 本地全量测试 247 通过、2 跳过，Ruff 和模拟断线续传通过。GitHub v2.3.2 完整安装包 714,941,728 字节，SHA-256 与发布清单一致，157 个 ZIP 条目 CRC 通过。分发文件位于本地 outputs/downloads/，不纳入 Git。
+- GitHub 源码包分段实测连续六次连接超时，未验证公网续传。待 Windows 原生验证、GitHub 发布和企业内网分发。未调整现有安装及升级逻辑。

@@ -107,7 +107,19 @@ jobs:
           if (Test-Path $CombinedZip) { Remove-Item $CombinedZip -Force }
           Compress-Archive -Path (Join-Path $BundleStage "*") -DestinationPath $CombinedZip
 
-          $ReleaseFiles = @($CombinedZip, $StandardZip, $SourceZip, $Prompt)
+          $Downloader = Join-Path $ReleaseRoot "DOWNLOAD_NUOYAN.cmd"
+          $Digest = (Get-FileHash -LiteralPath $CombinedZip -Algorithm SHA256).Hash
+          $Size = (Get-Item -LiteralPath $CombinedZip).Length
+          $Script = Get-Content -Raw .\packaging\windows\DOWNLOAD_NUOYAN.cmd
+          $Script = $Script -replace 'set "VERSION=[^"]+"', ('set "VERSION={0}"' -f $Version)
+          $Script = $Script -replace 'set "EXPECTED=[^"]+"', ('set "EXPECTED={0}"' -f $Digest)
+          $Script = $Script -replace 'set "SIZE=[^"]+"', ('set "SIZE={0}"' -f $Size)
+          [IO.File]::WriteAllText($Downloader, ($Script -replace '\r?\n', "`r`n"), [Text.Encoding]::ASCII)
+          $env:NUOYAN_NONINTERACTIVE = "1"
+          & $Downloader
+          if ($LASTEXITCODE -ne 0) { throw "Downloader rejected release ZIP" }
+
+          $ReleaseFiles = @($CombinedZip, $StandardZip, $SourceZip, $Prompt, $Downloader)
           $Checksums = foreach ($File in $ReleaseFiles) {
             $Hash = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant()
             "$Hash  $([System.IO.Path]::GetFileName($File))"
@@ -140,6 +152,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $Assets = @(
+            ".\release\DOWNLOAD_NUOYAN.cmd",
             ".\release\nuoyan-windows-offline-installer-$env:VERSION.zip",
             ".\release\nuoyan-windows-standard-assets-$env:VERSION.zip",
             ".\release\nuoyan-skill-v2-$env:VERSION-source.zip",
