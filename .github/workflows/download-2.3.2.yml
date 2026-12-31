@@ -46,7 +46,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Download failed" }
           $zip = Join-Path $dir "nuoyan-windows-offline-installer-2.3.2.zip"
           if ((Get-FileHash $zip).Hash -ne "a13cd366cd4d736afdba247ad3d25b8ff15b979ee68bbb0156f6267095a27a74") { throw "Unexpected ZIP" }
-          if ((Get-FileHash $cmd).Hash -ne "d9f77e8c8561d368f69166d393d40d5a5616de5c7ab5cb49ef59ffb5ba83130e") { throw "Unexpected downloader" }
+          if ((Get-FileHash $cmd).Hash -ne "4abe137a378d718e601a58c41ca82d2bbfd52c8ae925b7b06f654f097163c456") { throw "Unexpected downloader" }
   attach:
     needs: verify
     runs-on: ubuntu-latest
@@ -61,5 +61,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sed 's/\r$//;s/$/\r/' packaging/windows/DOWNLOAD_NUOYAN.cmd > DOWNLOAD_NUOYAN.cmd
-          echo 'd9f77e8c8561d368f69166d393d40d5a5616de5c7ab5cb49ef59ffb5ba83130e  DOWNLOAD_NUOYAN.cmd' | sha256sum -c -
+          echo '4abe137a378d718e601a58c41ca82d2bbfd52c8ae925b7b06f654f097163c456  DOWNLOAD_NUOYAN.cmd' | sha256sum -c -
           gh release upload v2.3.2 DOWNLOAD_NUOYAN.cmd

@@ -44,7 +44,7 @@ if not defined NUOYAN_NONINTERACTIVE pause
 exit /b 0
 
 :hash
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ((Get-FileHash -LiteralPath $env:CHECK -Algorithm SHA256).Hash -ne $env:EXPECTED) { exit 1 }"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $sha=[Security.Cryptography.SHA256]::Create(); $stream=[IO.File]::OpenRead($env:CHECK); try { $digest=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') } finally { $stream.Dispose(); $sha.Dispose() }; if ($digest -ne $env:EXPECTED) { exit 1 }"
 exit /b %errorlevel%
 
 :corrupt
