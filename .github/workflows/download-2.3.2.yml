@@ -23,13 +23,12 @@ jobs:
       - name: Verify downloader behavior
         shell: pwsh
         run: |
-          python -m pytest -q scripts/tests/test_windows_download.py scripts/tests/test_ci_release.py --junitxml=downloader.xml
+          python -m pytest -q scripts/tests/test_windows_download.py scripts/tests/test_ci_release.py --tb=short -o junit_logging=all --junitxml=downloader.xml
           $result = $LASTEXITCODE
           if ($result -ne 0) {
             foreach ($failure in (Select-Xml -Path downloader.xml -XPath "//failure")) {
-              foreach ($line in ($failure.Node.InnerText -split "`n" | Select-Object -Last 18)) {
-                Write-Output "::error title=Windows downloader::$line"
-              }
+              $text = $failure.Node.ParentNode.InnerText -replace '[\r\n]+', ' | '
+              Write-Output "::error title=Windows downloader::$text"
             }
           }
           exit $result
