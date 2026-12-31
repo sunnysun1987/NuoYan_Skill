@@ -20,11 +20,22 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install pytest
-      - run: python -m pytest -q scripts/tests/test_windows_download.py scripts/tests/test_ci_release.py
+      - name: Verify downloader behavior
+        shell: pwsh
+        run: |
+          python -m pytest -q scripts/tests/test_windows_download.py scripts/tests/test_ci_release.py --junitxml=downloader.xml
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            foreach ($failure in (Select-Xml -Path downloader.xml -XPath "//failure")) {
+              foreach ($line in ($failure.Node.InnerText -split "`n" | Select-Object -Last 18)) {
+                Write-Output "::error title=Windows downloader::$line"
+              }
+            }
+          }
+          exit $result
       - name: Check published ZIP with downloader
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
           NUOYAN_NONINTERACTIVE: "1"
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "Nuoyan download"
