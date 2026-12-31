@@ -1,0 +1,55 @@
+name: Verify and attach v2.3.2 downloader
+on:
+  push:
+    branches: [codex/v2.3.2-release]
+    paths:
+      - .github/workflows/download-2.3.2.yml
+      - packaging/windows/DOWNLOAD_NUOYAN.cmd
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - run: python -m pytest -q scripts/tests/test_windows_download.py scripts/tests/test_ci_release.py
+      - name: Check published ZIP with downloader
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUOYAN_NONINTERACTIVE: "1"
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "Nuoyan download"
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          $cmd = Join-Path $dir "DOWNLOAD_NUOYAN.cmd"
+          $text = Get-Content -Raw packaging/windows/DOWNLOAD_NUOYAN.cmd
+          [IO.File]::WriteAllText($cmd, ($text -replace '\r?\n', "`r`n"), [Text.Encoding]::ASCII)
+          & $cmd
+          if ($LASTEXITCODE -ne 0) { throw "Download failed" }
+          $zip = Join-Path $dir "nuoyan-windows-offline-installer-2.3.2.zip"
+          if ((Get-FileHash $zip).Hash -ne "a13cd366cd4d736afdba247ad3d25b8ff15b979ee68bbb0156f6267095a27a74") { throw "Unexpected ZIP" }
+          if ((Get-FileHash $cmd).Hash -ne "d9f77e8c8561d368f69166d393d40d5a5616de5c7ab5cb49ef59ffb5ba83130e") { throw "Unexpected downloader" }
+  attach:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Append verified downloader without replacing existing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed 's/\r$//;s/$/\r/' packaging/windows/DOWNLOAD_NUOYAN.cmd > DOWNLOAD_NUOYAN.cmd
+          echo 'd9f77e8c8561d368f69166d393d40d5a5616de5c7ab5cb49ef59ffb5ba83130e  DOWNLOAD_NUOYAN.cmd' | sha256sum -c -
+          gh release upload v2.3.2 DOWNLOAD_NUOYAN.cmd
